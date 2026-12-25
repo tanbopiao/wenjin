@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wenjin"
+version = "0.1.0"
+description = "问津 wenjin：AI 技能依赖预检 MCP——四维探测＋硬兼容协议，纯标准库单文件"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+authors = [{ name = "tanbopiao" }]
+keywords = ["mcp", "skill", "compatibility", "preflight", "stdio"]
+
+[project.scripts]
+wenjin = "wenjin:main"
+
+[tool.setuptools]
+py-modules = ["wenjin"]
