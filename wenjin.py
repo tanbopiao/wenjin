@@ -184,7 +184,8 @@ def check_declaration(declaration, platform=None):
         delta, missing_required, missing_optional = {}, 0, 0
         for dim in DIMENSIONS:
             rows = []
-            for item in requires.get(dim, []):
+            for raw in requires.get(dim, []):
+                item = _norm_item(raw, dim)  # v0.1.1 修复：MCP check 直传 requires 未经规范化即取 item["required"]，字符串/裸 dict 项直接崩
                 hit = _detect_item(dim, item)
                 if hit["status"] == "missing":
                     if item["required"]:

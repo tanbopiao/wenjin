@@ -144,6 +144,16 @@ def test_mcp(tmp):
                 "params": {"name": "wenjin_scan", "arguments": {"path": decl}}})
     body = json.loads(call["result"]["content"][0]["text"])
     check("tools/call scan 判 OK", body["status"] == "OK", body)
+    # v0.1.1 回归：wenjin_check 直传 requires 须规范化字符串/裸 dict 项（修复前 KeyError 'required'）
+    chk = wenjin.call_tool("wenjin_check", {"requires": {
+        "code_deps": ["requests"],
+        "system_tools": [{"name": "curl"}],
+        "external_services": [{"name": "DEFINITELY_NO_SUCH_ENV_XYZ_123"}],
+        "runtime_capabilities": ["claude_code"]}})
+    check("check 字符串项判 BLOCKED", chk.get("status") == "BLOCKED" and chk["missing_required"] == 1, chk)
+    chk2 = wenjin.call_tool("wenjin_check", {"requires": {
+        "system_tools": [{"name": "no-such-bin-xyz", "required": False}]}})
+    check("check 裸 dict 可选项判 DEGRADED", chk2.get("status") == "DEGRADED" and chk2["missing_optional"] == 1, chk2)
     bad = rpc({"jsonrpc": "2.0", "id": 4, "method": "tools/call",
                "params": {"name": "wenjin_scan", "arguments": {"path": os.path.join(tmp, "x.yaml")}}})
     check("业务错误 isError", bad["result"].get("isError") is True)
